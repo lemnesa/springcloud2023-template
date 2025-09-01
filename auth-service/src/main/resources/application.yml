@@ -1,0 +1,12 @@
+
+spring:
+  application:
+    name: auth
+  profiles:
+    active: dev
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  config:
+    import:
+      - nacos:ai-assistant-dev.yml?refresh-enable=true&group=youGroup&namespace=youNameSpace

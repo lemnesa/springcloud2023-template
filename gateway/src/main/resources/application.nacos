@@ -1,0 +1,48 @@
+  #server:
+  #  port: 9090
+  spring:
+    application:
+      name: gateway
+    profiles:
+      active: dev
+    mvc:
+      pathmatch:
+        matching-strategy: ant_path_matcher
+    config:
+      import:
+        - nacos:gateway-dev.yml?refresh-enable=true&group=youGroup&namespace=youNameSpace
+
+    cloud:
+#      nacos:
+#        discovery:
+#          server-addr: localhost:8848
+#          group: langchain4j-study01
+#          namespace: 433137ec-c49f-4df2-a91e-fd41caa50897
+#        config:
+#          group: langchain4j-study01
+#          namespace: 433137ec-c49f-4df2-a91e-fd41caa50897
+#          server-addr: localhost:8848
+#          file-extension: yml
+#          shared-configs:
+#            - gateway-dev.yml
+      gateway:
+        routes:
+          - id: approval
+            uri: lb://approval
+            predicates:
+              - Path=/approval/**
+            filters:
+              - StripPrefix=1
+          - id: doctor
+            uri: lb://auth
+            predicates:
+              - Path=/auth/**
+            filters:
+              - StripPrefix=1
+          - id: wms
+            uri: lb://wms
+            predicates:
+              - Path=/wms/**
+            filters:
+              - StripPrefix=1
+

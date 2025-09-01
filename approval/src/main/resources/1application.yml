@@ -1,0 +1,97 @@
+server:
+  port: 9091
+spring:
+  application:
+    name: approval
+  profiles:
+    active: dev
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  config:
+    import:
+      - nacos:ai-assistant-dev.yml?refresh-enable=true&group=youGroup&namespace=youNameSpace
+#  rabbitmq:
+#    host: localhost
+#    port: 5672
+#    username: guest
+#    password: guest
+#    virtual-host: /
+#    listener:
+#      simple:
+#        acknowledge-mode: auto
+#        concurrency: 5
+#        max-concurrency: 10
+#  data:
+#    mongodb:
+#      uri: mongodb://localhost:27017/ai-assistant
+#      database: ai-assistant
+#    redis:
+#      host: localhost
+#      port: 6379
+#      password:  # 如果有密码则填写
+#      database: 0
+#      timeout: 2000ms
+#      lettuce:
+#        pool:
+#          max-active: 8
+#          max-idle: 8
+#          min-idle: 0
+#          max-wait: -1ms
+  datasource:
+    url: jdbc:mysql://localhost:3306/youDB?useUnicode=true&characterEncoding=utf8&useSSL=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  cloud:
+    # nacos:
+    #   discovery:
+    #     server-addr: localhost:8848
+    #     group: langchain4j-study01
+    #     namespace: 433137ec-c49f-4df2-a91e-fd41caa50897
+    #   config:
+    #     group: langchain4j-study01
+    #     namespace: 433137ec-c49f-4df2-a91e-fd41caa50897
+    #     server-addr: localhost:8848
+    #     file-extension: yml
+    #     shared-configs:
+    #       -${spring.application.name}-${spring.application.profile}.${spring.cloud.nacos.config.file-extension}
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      okhttp:
+        enabled: true
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true  # 开启下划线转驼峰
+  global-config:
+    db-config:
+      id-type: auto  # 主键策略
+#      logic-delete-field: deleted
+#      logic-delete-value: 1
+#      logic-delete-update-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml  # Mapper XML 文件位置
+
+# 添加 Resilience4j 熔断器配置
+resilience4j:
+  circuitbreaker:
+    instances:
+      doctor:  # 对应 FeignClient 的 contextId
+        failure-rate-threshold: 50  # 失败率阈值50%
+        wait-duration-in-open-state: 5s  # 熔断器打开状态等待时间
+        sliding-window-size: 10  # 滑动窗口大小
+        minimum-number-of-calls: 3  # 最小调用次数（降低以便测试）
+        permitted-number-of-calls-in-half-open-state: 3  # 半开状态允许调用次数
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - java.net.ConnectException
+          - java.net.SocketTimeoutException
+          - feign.RetryableException
+          - com.alibaba.nacos.api.exception.NacosException
+          - feign.FeignException
+          - java.lang.RuntimeException
+  retry:
+    instances:
+      doctor:
+        max-attempts: 3
+        wait-duration: 1s
